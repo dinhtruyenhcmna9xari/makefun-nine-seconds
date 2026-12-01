@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nine Seconds — render</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111;color:#eee;font-family:Inter,system-ui,sans-serif}
+canvas{display:block;width:100vw;height:auto;max-height:90vh;margin:0 auto;background:#000}
+#s{padding:8px 14px;font-size:14px;white-space:pre-wrap}
+#dl{display:none;margin:8px 14px;padding:10px 18px;background:#e6007e;color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
+button{margin:8px 14px;padding:10px 18px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="s">Loading…</div>
+<button id="go">Render &amp; record (12 s)</button>
+<a id="dl">Download video</a>
+<video id="card" src="makefun-card-16x9-transparent.webm" muted preload="auto" playsinline style="display:none"></video>
+<img id="still" src="makefun-card-16x9-transparent.png" style="display:none" alt="">
+<script>
+const W=1920,H=1080,TOTAL=12,CARD_START=9,CARD_DUR=2.5,CODE_AT=1.433,CODE='3kmyt5xq';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const sc=document.createElement('canvas');sc.width=W;sc.height=H;
+const g=sc.getContext('2d');
+const card=document.getElementById('card'),still=document.getElementById('still');
+const statusEl=document.getElementById('s');
+const log=m=>{statusEl.textContent=m;};
+const FEED=[
+ {t:1,txt:'@yapp-yapp lands — 25,869'},
+ {t:2,txt:'@pkpakkumis lands — 22,612'},
+ {t:3,txt:'@peacemaker lands — 19,716'},
+ {t:4,txt:'@warcomander lands — 16,950'},
+ {t:5,txt:'@makefamilyfun lands — 16,459'}];
+const BOARD=[
+ ['1','@kiencx','29,340'],
+ ['2','@yapp-yapp','25,869'],
+ ['3','@pkpakkumis','22,612'],
+ ['4','@peacemaker','19,716'],
+ ['5','@warcomander','16,950']];
+function caption(t){
+ if(t<1)return '$100 on the line. 50 places paid.';
+ if(t<3)return 'Entries are landing…';
+ if(t<5)return 'The scoreboard is settling…';
+ if(t<7)return 'One last entry can change everything.';
+ if(t<9)return 'Three… two… one…';
+ return 'LOCKED — the last entry: @makefamilyfun, 16,459.';
+}
+function drawScene(t){
+ const bg=g.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#1c0b2e');bg.addColorStop(.55,'#12081d');bg.addColorStop(1,'#07040d');
+ g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const glow=g.createRadialGradient(1500,180,50,1500,180,900);
+ glow.addColorStop(0,'rgba(230,0,126,0.35)');glow.addColorStop(1,'rgba(230,0,126,0)');
+ g.fillStyle=glow;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,0.05)';
+ for(let x=60;x<W;x+=120)for(let y=200;y<H-80;y+=120){g.beginPath();g.arc(x,y,2,0,7);g.fill();}
+ g.textAlign='left';g.textBaseline='alphabetic';
+ g.fillStyle='#e6007e';g.font='900 44px Inter,system-ui,sans-serif';
+ g.fillText('make.fun',80,110);
+ g.textAlign='center';g.fillStyle='#fff';g.font='900 76px Inter,system-ui,sans-serif';
+ g.fillText('NINE SECONDS',960,120);
+ g.font='700 36px Inter,system-ui,sans-serif';g.fillStyle='#ffb3d9';
+ g.fillText('before the deadline',960,172);
+ g.textAlign='left';g.fillStyle='#e6007e';g.font='900 34px Inter,system-ui,sans-serif';
+ g.fillText('LIVE ENTRIES',90,300);
+ g.fillStyle='rgba(255,255,255,0.12)';g.fillRect(90,318,560,2);
+ g.font='700 38px Inter,system-ui,sans-serif';
+ FEED.forEach((f,i)=>{if(t>=f.t){const y=380+i*62;
+   g.fillStyle='#e6007e';g.beginPath();g.arc(108,y-12,9,0,7);g.fill();
+   g.fillStyle='#fff';g.fillText(f.txt,132,y);}});
+ if(t>=6){g.fillStyle='#ffd166';g.font='700 34px Inter,system-ui,sans-serif';
+   g.fillText('…and the last one is still coming.',90,380+5*62+18);}
+ if(t<9){
+   const n=9-Math.floor(t),frac=t-Math.floor(t),s=1+0.14*(1-frac);
+   g.save();g.translate(960,660);g.scale(s,s);
+   g.textAlign='center';g.font='900 430px Inter,system-ui,sans-serif';
+   g.shadowColor='#e6007e';g.shadowBlur=60;g.fillStyle='#fff';
+   g.fillText(String(n),0,150);g.restore();
+   g.textAlign='center';g.fillStyle='#ffb3d9';g.font='700 40px Inter,system-ui,sans-serif';
+   g.fillText(n===1?'second left':'seconds left',960,880);
+ }else{
+   g.save();g.translate(960,640);g.rotate(-0.03);
+   g.textAlign='center';g.font='900 260px Inter,system-ui,sans-serif';
+   g.shadowColor='#e6007e';g.shadowBlur=50;g.fillStyle='#e6007e';
+   g.fillText('LOCKED',0,90);
+   g.lineWidth=10;g.strokeStyle='#e6007e';g.strokeRect(-560,-190,1120,280);
+   g.restore();
+   g.textAlign='center';g.fillStyle='#fff';g.font='700 40px Inter,system-ui,sans-serif';
+   g.fillText('The board is final.',960,880);
+ }
+ g.textAlign='left';g.fillStyle='#e6007e';g.font='900 34px Inter,system-ui,sans-serif';
+ g.fillText('SCOREBOARD',1270,300);
+ g.fillStyle='rgba(255,255,255,0.12)';g.fillRect(1270,318,560,2);
+ g.font='700 38px Inter,system-ui,sans-serif';
+ BOARD.forEach((r,i)=>{const y=380+i*62,show=t>=i+1||i===0;
+   if(!show)return;
+   const fresh=t>=i+1&&t<i+2;
+   g.fillStyle=fresh?'rgba(230,0,126,0.35)':'rgba(255,255,255,0.05)';
+   g.fillRect(1270,y-44,560,54);
+   g.fillStyle=i===0?'#ffd166':'#fff';
+   g.fillText(r[0]+'.',1286,y);
+   g.fillStyle='#fff';g.fillText(r[1],1360,y);
+   g.textAlign='right';g.fillText(r[2],1814,y);g.textAlign='left';});
+ if(t>=9){g.fillStyle='#ffd166';g.font='700 34px Inter,system-ui,sans-serif';
+   g.fillText('6. @makefamilyfun — 16,459 (last in)',1270,380+5*62+18);}
+ g.textAlign='center';g.fillStyle='#fff';g.font='700 44px Inter,system-ui,sans-serif';
+ g.shadowColor='#000';g.shadowBlur=12;
+ g.fillText(caption(t),960,1015);g.shadowBlur=0;
+}
+function ease(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;}
+function drawFrame(t){
+ drawScene(t);
+ if(t<CARD_START){ctx.drawImage(sc,0,0);return;}
+ const p=ease(Math.min(1,(t-CARD_START)/0.8));
+ ctx.filter='blur('+(28*p).toFixed(1)+'px) saturate('+(1-0.65*p).toFixed(2)+')';
+ ctx.drawImage(sc,0,0);ctx.filter='none';
+ const ct=t-CARD_START;
+ if(ct<=CARD_DUR&&card.readyState>=2){
+   try{ctx.drawImage(card,0,0,W,H);}catch(e){}
+ }else{
+   try{ctx.drawImage(still,0,0,W,H);}catch(e){}
+ }
+ if(ct>=CODE_AT){
+   ctx.fillStyle='#fff';ctx.fillRect(430,692,9,81);
+   ctx.fillStyle='#191419';ctx.font='700 62px "JetBrains Mono","Courier New",monospace';
+   ctx.textAlign='left';ctx.textBaseline='middle';
+   ctx.fillText(CODE,432,733);
+ }
+}
+let cardOK=false;
+card.addEventListener('canplay',()=>{cardOK=true;});
+card.addEventListener('error',()=>{cardOK=false;});
+function pickMime(){
+ const c=['video/mp4;codecs="avc1.42E01E,mp4a.40.2"','video/mp4;codecs="avc1.42E01E"','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm'];
+ for(const m of c){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;}
+ return '';
+}
+async function start(){
+ document.getElementById('go').disabled=true;
+ try{await document.fonts.ready;}catch(e){}
+ try{card.load();await new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r();}};card.addEventListener('canplaythrough',f);setTimeout(f,6000);});}catch(e){}
+ const mime=pickMime();
+ log('mime: '+(mime||'none supported')+' | card video ready: '+cardOK+' | recording…');
+ if(!mime){log('ERROR: no MediaRecorder mime type supported');return;}
+ const stream=cv.captureStream(60);
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000});
+ const chunks=[];
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+ rec.onstop=()=>{
+   const ext=mime.indexOf('mp4')>=0?'mp4':'webm';
+   const blob=new Blob(chunks,{type:mime});
+   const url=URL.createObjectURL(blob);
+   const a=document.getElementById('dl');
+   a.href=url;a.download='nine-seconds-entry.'+ext;a.style.display='inline-block';
+   a.textContent='Download video ('+ext+', '+(blob.size/1048576).toFixed(1)+' MB)';
+   log('DONE mime='+mime+' size='+(blob.size/1048576).toFixed(2)+' MB ext='+ext+' — downloading…');
+   a.click();
+ };
+ rec.start(250);
+ card.currentTime=0;
+ const t0=performance.now();let cardStarted=false;
+ function frame(now){
+   const t=(now-t0)/1000;
+   if(t>=CARD_START&&!cardStarted){cardStarted=true;card.currentTime=0;card.play().catch(()=>{});}
+   drawFrame(Math.min(t,TOTAL));
+   if(t<TOTAL){requestAnimationFrame(frame);}
+   else{try{rec.stop();}catch(e){} }
+ }
+ drawFrame(0);
+ requestAnimationFrame(frame);
+}
+document.getElementById('go').addEventListener('click',start);
+log('Ready. mime mp4 supported: '+MediaRecorder.isTypeSupported('video/mp4')+' | webm vp9: '+MediaRecorder.isTypeSupported('video/webm;codecs=vp9'));
+if(new URLSearchParams(location.search).get('auto')==='1'){setTimeout(start,800);}
+</script>
+</body>
+</html>
