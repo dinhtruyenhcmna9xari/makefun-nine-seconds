@@ -1,6 +1,10 @@
 # Nine Seconds Before the Deadline
 
-[![make.fun bounty](https://img.shields.io/badge/bounty-make.fun-ff2e88)](https://make.fun/bounty/post-x-nine-seconds-before-the-20261129-0600)
+[![make.fun](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600.svg)](https://make.fun/bounty/post-x-nine-seconds-before-the-20261129-0600)
+
+![rank](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600/dinhtruyenhcmna9xari/makefun-nine-seconds/rank.svg)
+
+![reward](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600/dinhtruyenhcmna9xari/makefun-nine-seconds/reward.svg)
 
 Entry for the [make.fun](https://make.fun) bounty "Nine Seconds Before the Deadline" — a short video about the final seconds before a contest closes: entries arriving, the scoreboard settling, the moment it locks, what was at stake ($100, 50 places paid) and the last entry.
 
