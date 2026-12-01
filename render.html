@@ -48,6 +48,7 @@ function caption(t){
  return 'LOCKED — the last entry: @makefamilyfun, 16,459.';
 }
 function drawScene(t){
+ t=Math.max(0,t);
  const bg=g.createLinearGradient(0,0,0,H);
  bg.addColorStop(0,'#1c0b2e');bg.addColorStop(.55,'#12081d');bg.addColorStop(1,'#07040d');
  g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -162,7 +163,7 @@ async function start(){
  card.currentTime=0;
  const t0=performance.now();let cardStarted=false;
  function frame(now){
-   const t=(now-t0)/1000;
+   const t=Math.max(0,(now-t0)/1000);
    if(t>=CARD_START&&!cardStarted){cardStarted=true;card.currentTime=0;card.play().catch(()=>{});}
    drawFrame(Math.min(t,TOTAL));
    if(t<TOTAL){requestAnimationFrame(frame);}
